@@ -19,6 +19,10 @@ export default {
   categories: [], tags: [],
   grant: ['internet', 'player'],
   contributes: {
+    settings: [{
+      field: 'scrobble', type: 'boolean', default: false, name: 'Sync listening history',
+      description: 'Send the NetEase track ID and elapsed seconds after 30 seconds of playback',
+    }],
     resource: [{ id: 'wy', name: 'NetEase', resource: ['songlist', 'musicSearch', 'songlistSearch'] }],
     commands: Object.entries(commands).map(([command, name]) => ({ command, name, description: name })),
   },
