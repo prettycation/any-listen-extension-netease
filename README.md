@@ -32,7 +32,9 @@ To reuse an existing API, run only `compose.yaml` and attach Web to a network sh
 
 Pull requests test and package the extension and check HTTP connectivity in Docker. Download the extension artifact from the workflow run, verify it with `sha256sum -c SHA256SUMS` in the extracted directory and import the ALIX file manually.
 
-A stable tag matching the package version (for example `v0.1.0`) on a commit reachable from main publishes a GitHub Release and a GHCR image at `ghcr.io/prettycation/any-listen-extension-netease:<tag>`. The image contains only the same files under `/extension`. It has no entry point. Use the release download for normal installations. Package visibility is managed separately in GitHub Packages. Builds use fresh signing keys, so upgrades may require reinstallation.
+A stable tag matching the package version (for example `v0.1.0`) on a commit reachable from main publishes a GitHub Release and a GHCR image at `ghcr.io/prettycation/any-listen-extension-netease:<tag>`. The image contains only the same files under `/extension`. It has no entry point. Use the release download for normal installations. Package visibility is managed separately in GitHub Packages. Release builds require the repository secret `RELEASE_SIGNING_KEY` (a persistent RSA private key in PEM format). Keep the same key for updates. Never commit it.
+
+Each release includes both Compose files and a `version.json` feed for the [Any Listen extension store](https://github.com/any-listen/any-listen-extension-store). After verifying the first stable release, maintainers can submit `store/netease-library/meta.json` as `extensions/netease-library/meta.json` upstream. This project is not yet listed. Installing the extension does not provision its API. Existing Web operators only need the API Compose file if the required endpoint is missing.
 
 The extension connects to the [Folium NetEase API](https://github.com/irtrdr/folium-netease) at `http://netease-api:3000`. Both containers must share a network. Keep port 3000 private.
 

@@ -16,22 +16,32 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm ci
       - run: npm test
       - name: Build and inspect the extension
+        env:
+          RELEASE_SIGNING_KEY: ${{ github.ref_type == 'tag' && secrets.RELEASE_SIGNING_KEY || '' }}
         run: |
           tag=v$(node -p "require('./package.json').version")
           if [[ $GITHUB_REF_TYPE == tag ]]; then
             [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $GITHUB_REF_NAME == "$tag" ]]
           fi
-          npm run build
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            git merge-base --is-ancestor HEAD origin/main
+            npm run build -- --release
+          else
+            npm run build
+          fi
           mkdir bundle
           cp "build/netease-library_$tag.alix" bundle/
           cd bundle
-          sha256sum *.alix > SHA256SUMS
+          jq -n --arg version "${tag#v}" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/netease-library_$tag.alix" '{version: $version, download_url: $url}' > version.json
+          cp ../compose*.yaml .
+          sha256sum *.alix version.json *.yaml > SHA256SUMS
           docker build -f ../Dockerfile -t extension:check .
           id=$(docker create extension:check /unused)
           docker cp "$id:/extension" ../extracted
