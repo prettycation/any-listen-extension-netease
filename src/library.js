@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { dailyCache } from './daily.js'
 export function pagination({ page = 1, limit = 30 }) {
   limit = Math.max(1, Math.min(limit, 200))
@@ -26,10 +27,10 @@ export function playlist(p) {
 
 export function library(account, features = []) {
   const daily = dailyCache()
-  const shortcuts = [{ id: 'daily', name: 'Daily picks' }, { id: 'likes', name: 'Liked songs' },
+  const shortcuts = [{ id: 'daily', get name() { return t('每日推荐') } }, { id: 'likes', get name() { return t('我喜欢的音乐') } },
     ...features.flatMap(f => f.items ?? [])]
   return {
-    songlistSorts: async () => [{ id: 'mine', name: 'My NetEase' }, ...features.flatMap(f => f.sorts ?? [])],
+    songlistSorts: async () => [{ id: 'mine', get name() { return t('我的网易云') } }, ...features.flatMap(f => f.sorts ?? [])],
     songlistTags: async () => ({ tags: [], hotTags: [] }),
     async songlist(params) {
       const { uid, get } = await account.session()
@@ -41,7 +42,7 @@ export function library(account, features = []) {
         const res = await get('/user/playlist', { uid, offset, limit: 100 })
         for (const p of res.playlist) {
           if (p.specialType === 5 && p.userId === uid) continue
-          lists.push({ ...playlist(p), name: (p.userId === uid ? 'Created · ' : 'Saved · ') + p.name })
+          lists.push({ ...playlist(p), name: (p.userId === uid ? t('创建 · ') : t('收藏 · ')) + p.name })
         }
         if (!res.more || !res.playlist.length) break
         offset += res.playlist.length
@@ -73,7 +74,7 @@ export function library(account, features = []) {
           const match = await feature.detail?.({ id, uid, get, page, name, daily })
           if (match) return match
         }
-        throw Error('Unknown playlist')
+        throw Error(t('未知歌单'))
       }
       return { ...data, info: { name } }
     },

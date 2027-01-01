@@ -1,8 +1,9 @@
+import { t } from './i18n.js'
 import { playlist, tracks } from './library.js'
 
 export const browse = {
-  sorts: [{ id: 'recommended', name: 'Recommended playlists' }, { id: 'charts', name: 'Charts' }],
-  items: [{ id: 'cloud', name: 'My cloud' }],
+  sorts: [{ id: 'recommended', get name() { return t('推荐歌单') } }, { id: 'charts', get name() { return t('排行榜') } }],
+  items: [{ id: 'cloud', get name() { return t('音乐云盘') } }],
   async browse({ get, page, sort }) {
     const lists = sort === 'charts'
       ? (await get('/toplist')).list
@@ -23,6 +24,6 @@ export const browse = {
     const list = tracks(songs)
     for (const track of list) track.meta.neteaseCloud = true
     return { ...result(list, r.count ?? offset + songs.length + Number(!!r.hasMore)),
-      info: { name, desc: 'Metadata only. Private uploads may be unavailable for playback.' } }
+      info: { name, desc: t('仅显示歌曲信息，私人上传的歌曲可能无法播放。') } }
   },
 }

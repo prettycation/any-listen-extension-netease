@@ -1,3 +1,4 @@
+import { setTranslator } from './i18n.js'
 import { scheduleDaily } from './daily.js'
 import { registerHistory } from './history.js'
 import { browse } from './browse.js'
@@ -7,6 +8,7 @@ import { library } from './library.js'
 import { createAccount } from './account.js'
 
 const host = require('any-listen')
+setTranslator(host.t)
 const account = createAccount(host)
 void registerHistory(host, account)
 const resources = library(account, [discovery, browse])

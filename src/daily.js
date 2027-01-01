@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 const day = 86400000
 // 06:00 UTC+8 is 22:00 UTC on the preceding calendar day.
 const shifted = () => Date.now() + 7200000
@@ -10,7 +11,7 @@ export function dailyCache() {
     const promise = Promise.resolve().then(async () => {
       const res = await get('/recommend/songs')
       const songs = res.data?.dailySongs ?? res.data?.songs ?? res.recommendData?.dailySongs ?? res.songs ?? res.recommend
-      if (!Array.isArray(songs) || !songs.length) throw Error('Daily picks are unavailable. Try again later.')
+      if (!Array.isArray(songs) || !songs.length) throw Error(t('暂时无法获取每日推荐，请稍后重试。'))
       return songs
     })
     if (entry?.uid === uid && entry?.cycle === cycle - 1) previous = entry

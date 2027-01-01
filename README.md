@@ -38,7 +38,7 @@ The extension connects to the [Folium NetEase API](https://github.com/irtrdr/fol
 
 ## Sign in
 
-Open the extension commands and choose **Enter NetEase cookie**. Supply only `MUSIC_U=...`. If your client supports saving files, you can also choose **Save QR code and sign in**, scan the saved image and select **Check** after confirming on your phone.
+The extension defaults to Simplified Chinese and includes English (en-us). Type a half-width `>` in the Web search box and select a matching command. Open the extension commands and choose **Enter NetEase cookie**. Supply only `MUSIC_U=...`. If your client supports saving files, you can also choose **Save QR code and sign in**, scan the saved image and select **Check** after confirming on your phone.
 
 The extension stores the session in plain text. Restrict access to the Web client, use HTTPS and protect the data volume and its backups. Never post cookies or QR codes in issues. **Sign out locally** removes the saved session.
 
