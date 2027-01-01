@@ -1,0 +1,24 @@
+{
+  "name": "any-listen-extension-netease",
+  "version": "0.1.0",
+  "description": "Browse NetEase recommendations, playlists and search results in Any Listen Web.",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prettycation/any-listen-extension-netease.git"
+  },
+  "keywords": [],
+  "author": "prettycation",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/prettycation/any-listen-extension-netease/issues"
+  },
+  "homepage": "https://github.com/prettycation/any-listen-extension-netease#readme",
+  "devDependencies": {
+    "@any-listen/extension-kit": "0.1.21"
+  }
+}
