@@ -1,0 +1,11 @@
+services:
+  netease-api:
+    image: ghcr.io/irtrdr/folium-netease-api:${FOLIUM_NETEASE_VERSION:-latest}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3000"
+      ENABLE_GENERAL_UNBLOCK: "false"
