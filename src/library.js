@@ -1,3 +1,4 @@
+import { dailyCache } from './daily.js'
 export function pagination({ page = 1, limit = 30 }) {
   limit = Math.max(1, Math.min(limit, 200))
   const offset = (page - 1) * limit
@@ -24,7 +25,7 @@ export function playlist(p) {
 }
 
 export function library(account, features = []) {
-  const pending = new Map()
+  const daily = dailyCache()
   const shortcuts = [{ id: 'daily', name: 'Daily picks' }, { id: 'likes', name: 'Liked songs' },
     ...features.flatMap(f => f.items ?? [])]
   return {
@@ -55,12 +56,7 @@ export function library(account, features = []) {
       let name = shortcuts.find(s => s.id === id)?.name
       let data
       if (id === 'daily') {
-        // Let the upstream account determine rollover. Only coalesce in-flight requests.
-        if (!pending.has(uid)) {
-          pending.set(uid, Promise.resolve(get('/recommend/songs')).finally(() => pending.delete(uid)))
-        }
-        const res = await pending.get(uid)
-        data = slice(tracks(res.data?.dailySongs ?? res.recommend))
+        data = slice(tracks(await daily({ uid, get })))
       } else if (id === 'likes') {
         const { ids } = await get('/likelist', { uid })
         const selected = ids.slice(offset, offset + limit)
