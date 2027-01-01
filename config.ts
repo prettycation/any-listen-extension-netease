@@ -1,6 +1,7 @@
 import pkg from './package.json' with { type: 'json' }
 
 const commands = {
+  toggleLike: 'Toggle NetEase like',
   login: 'Enter NetEase cookie',
   qrLogin: 'Save QR code and sign in',
   logout: 'Sign out locally',
@@ -16,7 +17,7 @@ export default {
   license: pkg.license,
   target_engine: '1.3.1',
   categories: [], tags: [],
-  grant: ['internet'],
+  grant: ['internet', 'player'],
   contributes: {
     resource: [{ id: 'wy', name: 'NetEase', resource: ['songlist', 'musicSearch', 'songlistSearch'] }],
     commands: Object.entries(commands).map(([command, name]) => ({ command, name, description: name })),
