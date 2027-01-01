@@ -1,0 +1,14 @@
+services:
+  web:
+    image: lyswhut/any-listen-web-server:${ANY_LISTEN_VERSION:-0.13.0}
+    restart: unless-stopped
+    environment:
+      LOGIN_PWD: ${LOGIN_PWD:?Set LOGIN_PWD in .env}
+      BIND_IP: 0.0.0.0
+      PORT: "9500"
+    ports:
+      - "127.0.0.1:9500:9500"
+    volumes:
+      - web-data:/server/data
+volumes:
+  web-data:
