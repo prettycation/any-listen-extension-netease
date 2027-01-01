@@ -8,7 +8,7 @@ import { library } from './library.js'
 import { createAccount } from './account.js'
 
 const host = require('any-listen')
-setTranslator(host.t)
+setTranslator((key, values) => host.t(key, values))
 const account = createAccount(host)
 void registerHistory(host, account)
 const resources = library(account, [discovery, browse])
