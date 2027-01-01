@@ -1,0 +1,83 @@
+name: Extension
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - name: Build and inspect the extension
+        run: |
+          tag=v$(node -p "require('./package.json').version")
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            [[ $GITHUB_REF_NAME =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && $GITHUB_REF_NAME == "$tag" ]]
+          fi
+          npm run build
+          mkdir bundle
+          cp "build/netease-library_$tag.alix" bundle/
+          cd bundle
+          sha256sum *.alix > SHA256SUMS
+          docker build -f ../Dockerfile -t extension:check .
+          id=$(docker create extension:check /unused)
+          docker cp "$id:/extension" ../extracted
+          docker rm "$id"
+          cd ../extracted
+          sha256sum -c ../bundle/SHA256SUMS
+      - name: Check Web and private API connectivity
+        env:
+          COMPOSE_FILE: compose.yaml:compose.netease.yaml
+        run: |
+          export LOGIN_PWD=$(openssl rand -hex 24)
+          docker compose config --quiet
+          trap 'docker compose down -v' EXIT
+          docker compose up -d
+          curl --retry 12 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:9500/ -o /dev/null
+          docker compose exec -T web node -e "fetch('http://netease-api:3000/').then(r => console.log('API HTTP', r.status))"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension
+          path: bundle/
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension
+          path: bundle
+      - name: Publish the verified bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd bundle && sha256sum -c SHA256SUMS)
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME"
+          docker build -f Dockerfile -t "$image" bundle
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes bundle/*

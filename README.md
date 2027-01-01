@@ -16,11 +16,23 @@ npm run build
 
 Import `build/netease-library_v0.1.0.alix` in the Any Listen extension manager. Each development build uses a fresh signing key. An update may require reinstalling the extension.
 
-Copy `compose.netease.yaml` next to the existing Any Listen Compose file. Set `FOLIUM_NETEASE_VERSION` to a trusted image tag for a reproducible deployment. The default is `latest`.
+## Docker on a single-user server
+
+Use the official Any Listen Web image and a private Folium API. Keep the two Compose files together. Create a private `.env` file containing `LOGIN_PWD=<a unique random password>` and restrict its permissions to the server operator.
 
 ```sh
 docker compose -f compose.yaml -f compose.netease.yaml up -d
 ```
+
+Web listens on the host at `127.0.0.1:9500`. Use an SSH tunnel or a local HTTPS reverse proxy. The named volume holds server data. Defaults are Web 0.13.0 and API 1.0.0. Override with `ANY_LISTEN_VERSION` and `FOLIUM_NETEASE_VERSION` after checking compatibility.
+
+To reuse an existing API, run only `compose.yaml` and attach Web to a network shared with the API under the DNS alias `netease-api`. Prefer a dedicated shared network to avoid granting access to unrelated services. Keep Web on its default network for outbound access. Verify DNS and HTTP from Web before signing in.
+
+## Packages
+
+Pull requests test and package the extension and check HTTP connectivity in Docker. Download the extension artifact from the workflow run, verify it with `sha256sum -c SHA256SUMS` in the extracted directory and import the ALIX file manually.
+
+A stable tag matching the package version (for example `v0.1.0`) on a commit reachable from main publishes a GitHub Release and a GHCR image at `ghcr.io/prettycation/any-listen-extension-netease:<tag>`. The image contains only the same files under `/extension`. It has no entry point. Use the release download for normal installations. Package visibility is managed separately in GitHub Packages. Builds use fresh signing keys, so upgrades may require reinstallation.
 
 The extension connects to the [Folium NetEase API](https://github.com/irtrdr/folium-netease) at `http://netease-api:3000`. Both containers must share a network. Keep port 3000 private.
 
