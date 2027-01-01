@@ -40,14 +40,38 @@ export function createAccount({ request, storage, app }) {
     return { uid, get: (path, query) => call(path, query, cookie) }
   }
 
-  async function qrLogin() {
+  let scanning = false
+  async function qrLogin(preview) {
+    if (scanning) throw Error(t('请先完成或取消当前扫码登录'))
+    scanning = true
+    try {
+      const path = preview ? null : await app.showSaveDialog({
+        title: t('保存登录二维码'), defaultFileName: 'netease-qr.png',
+      })
+      if (!preview && !path) return
+      await scan(path)
+    } finally {
+      scanning = false
+    }
+  }
+
+  async function scan(path) {
     const key = (await call('/login/qr/key')).data?.unikey
     if (!key) throw Error(t('无法生成二维码'))
     const png = (await call('/login/qr/create', { key, qrimg: true })).data?.qrimg
     if (!png?.startsWith('data:image/png;base64,')) throw Error(t('二维码无效'))
-    const dir = await app.showSaveDialog({ title: t('保存登录二维码'), defaultFileName: 'netease-login.png' })
-    if (!dir) return
-    await app.writeSaveDialogFile(dir, 'netease-login.png', png.split(',')[1], 'base64')
+    const data = png.split(',')[1]
+    // Web returns the complete selected filename. An empty name writes to that path.
+    if (path) await app.writeSaveDialogFile(path, '', data, 'base64')
+    else await storage.writeFile('qr-preview.json', JSON.stringify({ created: Date.now(), data }))
+    try {
+      await check(key)
+    } finally {
+      if (!path) await storage.removeFile('qr-preview.json')
+    }
+  }
+
+  async function check(key) {
     while (true) {
       if (await app.showMessage(t('请用网易云音乐 App 扫码，在手机上确认后点击「检查」'), {
         modal: true, buttons: [{ text: t('检查') }, { text: t('取消') }],
@@ -63,7 +87,8 @@ export function createAccount({ request, storage, app }) {
       const value = await app.showInputDialog({ title: t('网易云 Cookie (MUSIC_U=...)'), password: true })
       if (value) await login(value)
     },
-    qrLogin,
+    qrLogin: () => qrLogin(false),
+    qrSsh: () => qrLogin(true),
     logout: async () => {
       if (await storage.fileExists(file)) await storage.removeFile(file)
       await app.showMessage(t('已清除本地登录信息'))

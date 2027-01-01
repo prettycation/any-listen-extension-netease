@@ -40,8 +40,8 @@ jobs:
           cp "build/netease-library_$tag.alix" bundle/
           cd bundle
           jq -n --arg version "${tag#v}" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/netease-library_$tag.alix" '{version: $version, download_url: $url}' > version.json
-          cp ../compose*.yaml .
-          sha256sum *.alix version.json *.yaml > SHA256SUMS
+          cp ../compose*.yaml ../qr.mjs .
+          sha256sum *.alix version.json qr.mjs *.yaml > SHA256SUMS
           docker build -f ../Dockerfile -t extension:check .
           id=$(docker create extension:check /unused)
           docker cp "$id:/extension" ../extracted

@@ -32,13 +32,23 @@ Pull requests test and package the extension and check HTTP connectivity in Dock
 
 A stable tag matching the package version (for example `v0.1.0`) on a commit reachable from main publishes a GitHub Release and a GHCR image at `ghcr.io/prettycation/any-listen-extension-netease:<tag>`. The image contains only the same files under `/extension`. It has no entry point. Use the release download for normal installations. Package visibility is managed separately in GitHub Packages. Release builds require the repository secret `RELEASE_SIGNING_KEY` (a persistent RSA private key in PEM format). Keep the same key for updates. Never commit it.
 
-Each release includes both Compose files and a `version.json` feed for the [Any Listen extension store](https://github.com/any-listen/any-listen-extension-store). After verifying the first stable release, maintainers can submit `store/netease-library/meta.json` as `extensions/netease-library/meta.json` upstream. This project is not yet listed. Installing the extension does not provision its API. Existing Web operators only need the API Compose file if the required endpoint is missing.
+Each release includes the optional qr.mjs helper, both Compose files and a `version.json` feed for the [Any Listen extension store](https://github.com/any-listen/any-listen-extension-store). After verifying the first stable release, maintainers can submit `store/netease-library/meta.json` as `extensions/netease-library/meta.json` upstream. This project is not yet listed. Installing the extension does not provision its API. Existing Web operators only need the API Compose file if the required endpoint is missing.
 
 The extension connects to the [Folium NetEase API](https://github.com/irtrdr/folium-netease) at `http://netease-api:3000`. Both containers must share a network. Keep port 3000 private.
 
 ## Sign in
 
-The extension defaults to Simplified Chinese and includes English (en-us). Type a half-width `>` in the Web search box and select a matching command. Open the extension commands and choose **Enter NetEase cookie**. Supply only `MUSIC_U=...`. If your client supports saving files, you can also choose **Save QR code and sign in**, scan the saved image and select **Check** after confirming on your phone.
+The extension defaults to Simplified Chinese and includes English (en-us). Type a half-width `>` in the Web search box and click a command result.
+
+### SSH preview
+
+Run `node qr.mjs my-server` on your own computer with your SSH alias. The helper uses SSH and Docker access to the Web container publishing port 9500. Wait for SSH to connect, then search for `> SSH` in Any Listen and choose the QR command. Open the one-time localhost link printed in your terminal within one minute. Scan with the NetEase app, confirm on your phone and select **Check** in Web.
+
+The helper waits two minutes for a fresh image. It reads only the preview file from the default Web storage path and serves it on loopback. Keep the link private. The extension removes the temporary preview when the dialog finishes. A crash can leave an expired preview on the data volume.
+
+### Other login options
+
+Search for `> QR` and choose **Save QR code and sign in** to save a PNG to an allowed server path. Scan promptly and remove the file afterward. Alternatively choose **Enter NetEase cookie** and supply only `MUSIC_U=...`.
 
 The extension stores the session in plain text. Restrict access to the Web client, use HTTPS and protect the data volume and its backups. Never post cookies or QR codes in issues. **Sign out locally** removes the saved session.
 

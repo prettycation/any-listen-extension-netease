@@ -25,3 +25,40 @@ test('validate before storing, restore session and clear it', async () => {
   await account.commands.logout()
   await assert.rejects(account.session(), /请先/)
 })
+
+test('QR sign-in requests a fresh key after selection and respects the complete Web path', async () => {
+  const calls = []
+  const account = createAccount({
+    app: {
+      showSaveDialog: () => { calls.push('save'); return '/qr/custom.png' },
+      writeSaveDialogFile: (...args) => calls.push(args),
+      showMessage: () => 1,
+    },
+    request(url) {
+      calls.push(new URL(url).pathname)
+      return { statusCode: 200, body: { data: { unikey: 'mock', qrimg: 'data:image/png;base64,dGVzdA==' } } }
+    },
+  })
+  await account.commands.qrLogin()
+  assert.deepEqual(calls, ['save', '/login/qr/key', '/login/qr/create', ['/qr/custom.png', '', 'dGVzdA==', 'base64']])
+})
+
+test('SSH preview is removed on cancellation and expiry', async () => {
+  const files = new Map()
+  for (const choice of [1, 0]) {
+    const account = createAccount({
+      app: { showMessage() {
+        assert.ok(files.has('qr-preview.json'))
+        return choice
+      } },
+      storage: { writeFile: (k, v) => files.set(k, v), removeFile: k => files.delete(k) },
+      request(url) {
+        return { statusCode: 200, body: url.endsWith('/check') ? { code: 800 }
+          : { data: { unikey: 'mock', qrimg: 'data:image/png;base64,dGVzdA==' } } }
+      },
+    })
+    if (choice) await account.commands.qrSsh()
+    else await assert.rejects(account.commands.qrSsh(), /过期/)
+    assert.equal(files.size, 0)
+  }
+})
