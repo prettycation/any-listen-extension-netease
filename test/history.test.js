@@ -28,3 +28,22 @@ test('opt in, ignore seeking, report once, stop on disable', async t => {
   await play(50)
   assert.equal(calls.length, 1)
 })
+
+test('enabling history during playback counts only subsequent progress', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: 1000 })
+  let configure, event
+  const calls = []
+  const musicInfo = { meta: { source: 'wy', musicId: '7' } }
+  await registerHistory({
+    configuration: { getConfigs: () => [false], onConfigChanged: f => { configure = f } },
+    player: { onPlayerEvent: f => { event = f }, getPlayInfo: () => ({ list: [{ musicInfo }], info: { index: 0 } }) },
+  }, { session: () => ({ get: (...args) => calls.push(args) }) })
+  await event({ action: 'status', data: ['playing', true] })
+  for (let i = 0; i <= 50; i++) {
+    if (i === 20) configure(['scrobble'], { scrobble: true })
+    t.mock.timers.tick(1000)
+    assert.equal(calls.length, 0)
+    await event({ action: 'progress', data: { nowPlayTime: i } })
+  }
+  assert.deepEqual(calls, [['/scrobble/v1', { id: '7', time: 30 }]])
+})
