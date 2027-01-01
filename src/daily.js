@@ -3,16 +3,18 @@ const day = 86400000
 const shifted = () => Date.now() + 7200000
 
 export function dailyCache() {
-  let entry
-  return async function load({ uid, get }) {
+  let entry, previous
+  async function load({ uid, get }) {
     const cycle = Math.floor(shifted() / day)
     if (entry?.uid === uid && entry?.cycle === cycle) return entry.promise
     const promise = Promise.resolve().then(async () => {
       const res = await get('/recommend/songs')
-      const songs = res.data?.dailySongs ?? res.recommend
+      const songs = res.data?.dailySongs ?? res.data?.songs ?? res.recommendData?.dailySongs ?? res.songs ?? res.recommend
       if (!Array.isArray(songs) || !songs.length) throw Error('Daily picks are unavailable. Try again later.')
       return songs
     })
+    if (entry?.uid === uid && entry?.cycle === cycle - 1) previous = entry
+    if (previous?.uid !== uid || previous?.cycle !== cycle - 1) previous = undefined
     entry = { uid, cycle, promise }
     try {
       return await promise
@@ -21,6 +23,16 @@ export function dailyCache() {
       throw error
     }
   }
+
+  load.forDate = async (date, session) => {
+    const cycle = Math.floor(shifted() / day)
+    const requested = Date.parse(date + 'T00:00:00Z') / day
+    if (requested === cycle) return load(session)
+    if (requested !== cycle - 1) return
+    const saved = [entry, previous].find(e => e?.uid === session.uid && e?.cycle === requested)
+    return saved?.promise.catch(() => undefined)
+  }
+  return load
 }
 
 export function scheduleDaily(refresh) {
