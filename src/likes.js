@@ -10,17 +10,19 @@ export async function currentTrack(player) {
 export function toggleLike(host, account) {
   return async () => {
     const { id, name } = await currentTrack(host.player)
-    const { uid, get } = await account.session()
-    const liked = async () => (await get('/likelist', { uid })).ids.some(n => String(n) === id)
-    const add = !await liked()
+    const initial = await account.session()
+    const liked = async ({ get, uid }) => (await get('/likelist', { uid })).ids.some(n => String(n) === id)
+    const add = !await liked(initial)
     const action = add ? 'Like' : 'Unlike'
     const choice = await host.app.showMessage(action + ' “' + name + '”?', {
       modal: true, buttons: [{ text: 'Cancel' }, { text: action }],
     })
     if (choice !== 1) return
-    if ((await account.session()).uid !== uid) throw Error('Account changed. Try again.')
-    await get('/like', { id, like: String(add) })
-    if (await liked() !== add) throw Error('Change unconfirmed. Check Liked songs again later.')
+    const active = await account.session()
+    if (active.uid !== initial.uid) throw Error('Account changed. Try again.')
+    if (await liked(active) === add) return host.app.showMessage('Already updated on NetEase.')
+    await active.get('/like', { id, like: String(add) })
+    if (await liked(active) !== add) throw Error('Change unconfirmed. Check Liked songs again later.')
     await host.app.showMessage('Updated. Reopen Liked songs to see the change.')
   }
 }

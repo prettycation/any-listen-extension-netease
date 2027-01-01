@@ -8,15 +8,16 @@ export async function registerHistory(host, account) {
     state = { elapsed: 0, sent: false }
   }
   function configure(value) {
+    const playing = state?.playing ?? false
     enabled = value === true
     reset()
+    state.playing = playing
   }
   configure((await host.configuration.getConfigs([key]))[0])
   host.configuration.onConfigChanged((keys, config) => {
     if (keys.includes(key)) configure(config[key])
   })
   host.player?.onPlayerEvent(async ({ action, data }) => {
-    if (!enabled) return
     if (action === 'musicChanged') return reset()
     const s = state
     if (action === 'status') {
@@ -24,7 +25,7 @@ export async function registerHistory(host, account) {
       s.last = undefined
       return
     }
-    if (action !== 'progress' || !s.playing || s.sent) return
+    if (!enabled || action !== 'progress' || !s.playing || s.sent) return
     const now = Date.now()
     const delta = data.nowPlayTime - s.last
     const wall = (now - s.at) / 1000
