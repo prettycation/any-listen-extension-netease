@@ -26,3 +26,32 @@ test('only explicit confirmation can change the remote list', async () => {
   musicInfo.meta.source = 'other'
   await assert.rejects(toggle(), /NetEase/)
 })
+
+test('confirmation uses the current credentials and skips redundant writes', async () => {
+  for (const scenario of ['renew', 'changed', 'other']) {
+    let confirmed = false
+    let liked = false
+    const writes = []
+    const musicInfo = { name: 'Track', meta: { source: 'wy', musicId: '8' } }
+    const toggle = toggleLike({
+      player: { getPlayInfo: () => ({ list: [{ musicInfo }], info: { index: 0 } }) },
+      app: { showMessage(_, options) {
+        if (options) {
+          confirmed = true
+          liked = scenario === 'changed'
+        }
+        return 1
+      } },
+    }, { session() {
+      const fresh = confirmed
+      return { uid: fresh && scenario === 'other' ? 2 : 1, get(path) {
+        if (path === '/likelist') return { ids: liked ? [8] : [] }
+        writes.push([path, fresh])
+        liked = true
+      } }
+    } })
+    if (scenario === 'other') await assert.rejects(toggle(), /Account changed/)
+    else await toggle()
+    assert.deepEqual(writes, scenario === 'renew' ? [['/like', true]] : [])
+  }
+})
