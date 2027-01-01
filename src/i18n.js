@@ -1,4 +1,4 @@
-// Chinese source strings also serve as fallback keys for unsupported locales.
+// Any Listen selects the translation catalog. Standalone tests can use the source keys.
 let translate
 export function setTranslator(fn) {
   translate = fn

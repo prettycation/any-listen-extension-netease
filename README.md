@@ -38,7 +38,7 @@ The extension connects to the [Folium NetEase API](https://github.com/irtrdr/fol
 
 ## Sign in
 
-The extension defaults to Simplified Chinese and includes English (en-us). Type a half-width `>` in the Web search box and click a command result.
+The extension follows the language selected in Any Listen and includes Simplified Chinese and English translations. Type a half-width `>` in the Web search box and click a command result.
 
 ### SSH preview
 
