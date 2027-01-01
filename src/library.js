@@ -28,10 +28,12 @@ export function library(account, features = []) {
   const shortcuts = [{ id: 'daily', name: 'Daily picks' }, { id: 'likes', name: 'Liked songs' },
     ...features.flatMap(f => f.items ?? [])]
   return {
-    songlistSorts: async () => [{ id: 'mine', name: 'My NetEase' }],
+    songlistSorts: async () => [{ id: 'mine', name: 'My NetEase' }, ...features.flatMap(f => f.sorts ?? [])],
     songlistTags: async () => ({ tags: [], hotTags: [] }),
     async songlist(params) {
       const { uid, get } = await account.session()
+      const feature = features.find(f => f.sorts?.some(s => s.id === params.sort))
+      if (feature) return feature.browse({ get, page: pagination(params), sort: params.sort })
       const lists = [...shortcuts]
       let offset = 0
       while (true) {

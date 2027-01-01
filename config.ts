@@ -18,7 +18,7 @@ export default {
   categories: [], tags: [],
   grant: ['internet'],
   contributes: {
-    resource: [{ id: 'wy', name: 'NetEase', resource: ['songlist'] }],
+    resource: [{ id: 'wy', name: 'NetEase', resource: ['songlist', 'musicSearch', 'songlistSearch'] }],
     commands: Object.entries(commands).map(([command, name]) => ({ command, name, description: name })),
   },
 }
