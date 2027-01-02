@@ -18,9 +18,9 @@ export function dailyCache(storage) {
       if (saved) return saved
       const res = await get('/recommend/songs')
       const songs = res.data?.dailySongs ?? res.data?.songs ?? res.recommendData?.dailySongs ?? res.songs ?? res.recommend
-      if (!Array.isArray(songs) || !songs.length) throw Error(t('暂时无法获取每日推荐，请稍后重试。'))
-      // A request crossing the reset boundary may contain the next day's picks.
-      if (store && Math.floor(shifted() / day) === cycle) await store.save(date, songs)
+      // Never cache a response spanning the reset under the previous date.
+      if (Math.floor(shifted() / day) !== cycle || !Array.isArray(songs) || !songs.length) throw Error(t('暂时无法获取每日推荐，请稍后重试。'))
+      await store?.save(date, songs)
       return songs
     })
     if (entry?.uid === uid && entry?.cycle === cycle - 1) previous = entry
