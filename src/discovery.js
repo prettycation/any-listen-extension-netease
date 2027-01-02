@@ -26,11 +26,20 @@ export function searches(account) {
 export const discovery = {
   sorts: [{ id: 'history', get name() { return t('历史日推') } }],
   items: [{ id: 'fm', get name() { return t('私人 FM') } }, { id: 'radar', get name() { return t('私人雷达') } }, { id: 'heart', get name() { return t('心动模式') } }],
-  async browse({ get, page }) {
-    const res = await get('/history/recommend/songs')
-    const dates = res.data?.dates ?? res.dates ?? res.data
-    if (!Array.isArray(dates)) throw Error(t('无法获取历史日推，请检查账号权限。'))
-    return page.slice(dates.map(d => d?.date ?? d).filter(d => typeof d === 'string' && d)
+  async browse({ uid, daily, get, page }) {
+    const local = await daily.dates(uid)
+    let remote = []
+    try {
+      const res = await get('/history/recommend/songs')
+      const dates = res.data?.dates ?? res.dates ?? res.data
+      if (!Array.isArray(dates)) throw Error(t('无法获取历史日推，请检查账号权限。'))
+      remote = dates.map(d => d?.date ?? d).filter(d => typeof d === 'string' && d)
+    } catch (error) {
+      if (!local.length) throw error
+    }
+    const dates = [...new Set([...local, ...remote])]
+    if (local.length) dates.sort().reverse()
+    return page.slice(dates
       .map(d => ({ id: 'history:' + d, name: t('每日推荐 · ') + d })))
   },
   async detail({ id, uid, name, get, page, daily }) {

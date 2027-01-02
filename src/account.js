@@ -2,7 +2,7 @@ import { t } from './i18n.js'
 const file = 'session.json'
 const origin = 'http://netease-api:3000'
 
-export function createAccount({ request, storage, app }) {
+export function createAccount({ request, storage, app }, onLogin) {
   async function call(path, query = {}, cookie = '') {
     let reply
     try {
@@ -31,6 +31,7 @@ export function createAccount({ request, storage, app }) {
     const uid = (status.data ?? status).profile?.userId
     if (!uid) throw Error(t('登录失败'))
     await storage.writeFile(file, JSON.stringify({ uid, cookie }))
+    if (onLogin) void onLogin().catch(() => {})
     await app.showMessage(t('已登录网易云音乐'))
   }
 

@@ -25,8 +25,8 @@ export function playlist(p) {
   return { id: String(p.id), name: p.name, author: p.creator?.nickname, img: p.coverImgUrl ?? p.picUrl }
 }
 
-export function library(account, features = []) {
-  const daily = dailyCache()
+export function library(account, features = [], storage) {
+  const daily = dailyCache(storage)
   const shortcuts = [{ id: 'daily', get name() { return t('每日推荐') } }, { id: 'likes', get name() { return t('我喜欢的音乐') } },
     ...features.flatMap(f => f.items ?? [])]
   return {
@@ -35,7 +35,7 @@ export function library(account, features = []) {
     async songlist(params) {
       const { uid, get } = await account.session()
       const feature = features.find(f => f.sorts?.some(s => s.id === params.sort))
-      if (feature) return feature.browse({ get, page: pagination(params), sort: params.sort })
+      if (feature) return feature.browse({ uid, daily, get, page: pagination(params), sort: params.sort })
       const lists = [...shortcuts]
       let offset = 0
       while (true) {

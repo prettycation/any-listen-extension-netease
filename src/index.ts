@@ -9,10 +9,12 @@ import { createAccount } from './account.js'
 
 const host = require('any-listen')
 setTranslator((key, values) => host.t(key, values))
-const account = createAccount(host)
+const refresh = () => resources.songlistDetail({ id: 'daily' })
+const account = createAccount(host, refresh)
 void registerHistory(host, account)
-const resources = library(account, [discovery, browse])
-scheduleDaily(() => resources.songlistDetail({ id: 'daily' }))
+const resources = library(account, [discovery, browse], host.storage)
+void refresh().catch(() => {})
+scheduleDaily(refresh)
 host.registerResourceAction({ ...resources, ...searches(account) })
 for (const [id, handler] of Object.entries({ ...account.commands, toggleLike: toggleLike(host, account) })) {
   void host.command.registerCommand(id, handler)
