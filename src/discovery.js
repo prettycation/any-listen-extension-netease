@@ -1,3 +1,4 @@
+import { t } from './i18n.js'
 import { pagination, playlist, tracks } from './library.js'
 
 export function searches(account) {
@@ -23,14 +24,14 @@ export function searches(account) {
 }
 
 export const discovery = {
-  sorts: [{ id: 'history', name: 'Past daily picks' }],
-  items: [{ id: 'fm', name: 'Personal FM' }, { id: 'radar', name: 'Personal Radar' }, { id: 'heart', name: 'Heartbeat Mode' }],
+  sorts: [{ id: 'history', get name() { return t('历史日推') } }],
+  items: [{ id: 'fm', get name() { return t('私人 FM') } }, { id: 'radar', get name() { return t('私人雷达') } }, { id: 'heart', get name() { return t('心动模式') } }],
   async browse({ get, page }) {
     const res = await get('/history/recommend/songs')
     const dates = res.data?.dates ?? res.dates ?? res.data
-    if (!Array.isArray(dates)) throw Error('Past daily picks are unavailable. Check account permissions.')
+    if (!Array.isArray(dates)) throw Error(t('无法获取历史日推，请检查账号权限。'))
     return page.slice(dates.map(d => d?.date ?? d).filter(d => typeof d === 'string' && d)
-      .map(d => ({ id: 'history:' + d, name: 'Daily picks · ' + d })))
+      .map(d => ({ id: 'history:' + d, name: t('每日推荐 · ') + d })))
   },
   async detail({ id, uid, name, get, page, daily }) {
     const { limit, offset, slice, result } = page
@@ -38,11 +39,11 @@ export const discovery = {
     if (id.startsWith('history:')) {
       const date = id.slice(8)
       const saved = await daily.forDate(date, { uid, get })
-      if (saved) return full(saved, 'Daily picks · ' + date)
+      if (saved) return full(saved, t('每日推荐 · ') + date)
       const r = await get('/history/recommend/songs/detail', { date })
       const songs = r.data?.dailySongs ?? r.data?.songs ?? r.recommendData?.dailySongs ?? r.songs
-      if (!Array.isArray(songs)) throw Error('Cannot load picks for this date. Check account permissions.')
-      return full(songs, 'Daily picks · ' + date)
+      if (!Array.isArray(songs)) throw Error(t('无法加载这一天的推荐，请检查账号权限。'))
+      return full(songs, t('每日推荐 · ') + date)
     }
     if (/^album:\d+$/.test(id)) {
       const r = await get('/album', { id: id.slice(6) })
@@ -51,7 +52,7 @@ export const discovery = {
     if (/^artist:\d+$/.test(id)) {
       const r = await get('/artist/songs', { id: id.slice(7), limit, offset, order: 'hot' })
       return { ...result(tracks(r.songs), r.total ?? offset + r.songs.length + Number(!!r.more)),
-        info: { name: r.songs[0]?.ar?.find(a => String(a.id) === id.slice(7))?.name ?? 'Artist tracks' } }
+        info: { name: r.songs[0]?.ar?.find(a => String(a.id) === id.slice(7))?.name ?? t('歌手作品') } }
     }
     if (id === 'fm') return full((await get('/personal_fm')).data)
     if (id === 'radar') {
@@ -62,7 +63,7 @@ export const discovery = {
       const { playlist } = await get('/user/playlist', { uid, limit: 100 })
       const liked = playlist.find(p => p.specialType === 5 && p.userId === uid)
       const { ids } = await get('/likelist', { uid })
-      if (!liked || !ids.length) throw Error('Heartbeat Mode requires a liked playlist with at least one track')
+      if (!liked || !ids.length) throw Error(t('请至少喜欢一首歌曲后再打开心动模式'))
       const r = await get('/playmode/intelligence/list', { id: ids[0], pid: liked.id })
       return full(r.data.map(item => item.songInfo))
     }

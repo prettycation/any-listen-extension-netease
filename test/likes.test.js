@@ -24,7 +24,7 @@ test('only explicit confirmation can change the remote list', async () => {
   await toggle()
   assert.deepEqual(ids, [])
   musicInfo.meta.source = 'other'
-  await assert.rejects(toggle(), /NetEase/)
+  await assert.rejects(toggle(), /网易云/)
 })
 
 test('confirmation uses the current credentials and skips redundant writes', async () => {
@@ -50,7 +50,7 @@ test('confirmation uses the current credentials and skips redundant writes', asy
         liked = true
       } }
     } })
-    if (scenario === 'other') await assert.rejects(toggle(), /Account changed/)
+    if (scenario === 'other') await assert.rejects(toggle(), /账号已切换/)
     else await toggle()
     assert.deepEqual(writes, scenario === 'renew' ? [['/like', true]] : [])
   }
