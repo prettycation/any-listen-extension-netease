@@ -2,8 +2,6 @@
 
 Browse daily recommendations, playlists and search results from your NetEase account in [Any Listen Web](https://github.com/any-listen/any-listen). This extension targets a single-user Docker deployment and extension engine 1.3.1.
 
-**Development preview.** The implementation is under review in [stacked pull requests](https://github.com/prettycation/any-listen-extension-netease/pulls). For the complete preview, check out `feat/daily-refresh` before building. The default branch starts with documentation and the license.
-
 ## Build and install
 
 Use Node.js 22.18 or later and npm. From the project directory, run
@@ -49,7 +47,7 @@ The extension stores the session in plain text. Restrict access to the Web clien
 Select **NetEase** in online playlists. Use the sort menu to switch between your library, **Past daily picks**, **Recommended playlists** and **Charts**.
 
 - **Daily picks** refresh at 06:00 Beijing time (UTC+8) while the extension is running with timer support. The first visit after a restart or failed refresh loads the list on demand. Reopen the view to see changes. Local copies remain snapshots.
-- **Past daily picks** lists dates available to your account. The extension keeps no local archive.
+- **Past daily picks** lists dates available to your account. The active date uses Daily picks. The previous date reuses its full list if loaded in the same running extension for this account. Other dates use the history API, which may return only a preview. No archive is written to disk.
 - **Personal FM** loads a batch on each visit. **Heartbeat Mode** requires a liked track.
 - Search playlists by name or use `artist:Name` and `album:Title`. Track search accepts ordinary keywords.
 - **My cloud** displays metadata. Private uploads may have no matching public track.

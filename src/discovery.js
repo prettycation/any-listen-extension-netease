@@ -32,11 +32,13 @@ export const discovery = {
     return page.slice(dates.map(d => d?.date ?? d).filter(d => typeof d === 'string' && d)
       .map(d => ({ id: 'history:' + d, name: 'Daily picks · ' + d })))
   },
-  async detail({ id, uid, name, get, page }) {
+  async detail({ id, uid, name, get, page, daily }) {
     const { limit, offset, slice, result } = page
     const full = (songs, title = name) => ({ ...slice(tracks(songs)), info: { name: title } })
     if (id.startsWith('history:')) {
       const date = id.slice(8)
+      const saved = await daily.forDate(date, { uid, get })
+      if (saved) return full(saved, 'Daily picks · ' + date)
       const r = await get('/history/recommend/songs/detail', { date })
       const songs = r.data?.dailySongs ?? r.data?.songs ?? r.recommendData?.dailySongs ?? r.songs
       if (!Array.isArray(songs)) throw Error('Cannot load picks for this date. Check account permissions.')

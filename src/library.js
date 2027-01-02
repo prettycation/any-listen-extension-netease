@@ -70,7 +70,7 @@ export function library(account, features = []) {
         data = result(tracks(songs), p.trackCount)
       } else {
         for (const feature of features) {
-          const match = await feature.detail?.({ id, uid, get, page, name })
+          const match = await feature.detail?.({ id, uid, get, page, name, daily })
           if (match) return match
         }
         throw Error('Unknown playlist')
