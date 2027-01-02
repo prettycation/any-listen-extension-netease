@@ -12,6 +12,8 @@ npm test
 npm run build
 ```
 
+With dependencies installed, run `make check` for tests and packaging, or run `make test` and `make build` separately.
+
 Import `build/netease-library_v0.1.0.alix` in the Any Listen extension manager. Each development build uses a fresh signing key. An update may require reinstalling the extension.
 
 ## Docker on a single-user server
@@ -56,8 +58,15 @@ The extension stores the session in plain text. Restrict access to the Web clien
 
 Select **NetEase** in online playlists. Use the sort menu to switch between your library, **Past daily picks**, **Recommended playlists** and **Charts**.
 
-- **Daily picks** refresh at 06:00 Beijing time (UTC+8) while the extension is running with timer support. The first visit after a restart or failed refresh loads the list on demand. Reopen the view to see changes. Local copies remain snapshots.
-- **Past daily picks** lists dates available to your account. The active date uses Daily picks. The previous date reuses its full list if loaded in the same running extension for this account. Other dates use the history API, which may return only a preview. No archive is written to disk.
+- **Daily picks** refresh at 06:00 Beijing time (UTC+8) while the extension is running with timer support. Startup, sign-in and opening the list reuse today's saved picks or fetch them if missing. Reopen the view to see changes.
+- **Past daily picks** combines archived dates and NetEase history. Saved lists remain available when the history API is offline. Dates missed while the server was off may only have a preview from NetEase. History previews never overwrite daily snapshots.
+
+### Archive storage
+
+Each successful daily fetch saves track metadata in `daily-<userId>-YYYY-MM-DD.json` in extension storage. Keep the Any Listen data volume across restarts. Signing out retains these files for the same account. They contain personal listening recommendations in plain text, without audio or credentials. There is no automatic expiry. To clear an archive, stop the service and remove only the corresponding account's daily files. A failed write leaves the current list in memory.
+
+### Other features
+
 - **Personal FM** loads a batch on each visit. **Heartbeat Mode** requires a liked track.
 - Search playlists by name or use `artist:Name` and `album:Title`. Track search accepts ordinary keywords.
 - **My cloud** displays metadata. Private uploads may have no matching public track.
