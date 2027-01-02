@@ -38,10 +38,13 @@ jobs:
           fi
           mkdir bundle
           cp "build/netease-library_$tag.alix" bundle/
+          cp resources/icon.png bundle/
+          tar -xOf "bundle/netease-library_$tag.alix" ext.tgz | tar -xzOf - resources/icon.png | cmp - bundle/icon.png
+          tar -xOf "bundle/netease-library_$tag.alix" ext.tgz | tar -xzOf - manifest.json | jq -e '.icon == "./resources/icon.png"'
           cd bundle
           jq -n --arg version "${tag#v}" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/netease-library_$tag.alix" '{version: $version, download_url: $url}' > version.json
           cp ../compose*.yaml ../qr.mjs .
-          sha256sum *.alix version.json qr.mjs *.yaml > SHA256SUMS
+          sha256sum *.alix icon.png version.json qr.mjs *.yaml > SHA256SUMS
           docker build -f ../Dockerfile -t extension:check .
           id=$(docker create extension:check /unused)
           docker cp "$id:/extension" ../extracted

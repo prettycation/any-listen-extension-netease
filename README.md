@@ -1,5 +1,7 @@
 # NetEase Cloud Music for Any Listen
 
+<img src="resources/icon.png" width="96" alt="NetEase library icon">
+
 Browse daily recommendations, playlists and search results from your NetEase account in [Any Listen Web](https://github.com/any-listen/any-listen). This extension targets a single-user Docker deployment and extension engine 1.3.1.
 
 ## Build and install
@@ -34,7 +36,7 @@ Pull requests test and package the extension and check HTTP connectivity in Dock
 
 A stable tag matching the package version (for example `v0.1.0`) on a commit reachable from main publishes a GitHub Release and a GHCR image at `ghcr.io/prettycation/any-listen-extension-netease:<tag>`. The image contains only the same files under `/extension`. It has no entry point. Use the release download for normal installations. Package visibility is managed separately in GitHub Packages. Release builds require the repository secret `RELEASE_SIGNING_KEY` (a persistent RSA private key in PEM format). Keep the same key for updates. Never commit it.
 
-Each release includes the optional qr.mjs helper, both Compose files and a `version.json` feed for the [Any Listen extension store](https://github.com/any-listen/any-listen-extension-store). After verifying the first stable release, maintainers can submit `store/netease-library/meta.json` as `extensions/netease-library/meta.json` upstream. This project is not yet listed. Installing the extension does not provision its API. Existing Web operators only need the API Compose file if the required endpoint is missing.
+Each release includes the 512 × 512 PNG icon as a standalone asset and inside the ALIX package. The release image contains the same files and checksums. Each release also includes the optional qr.mjs helper, both Compose files and a `version.json` feed for the [Any Listen extension store](https://github.com/any-listen/any-listen-extension-store). After verifying the first stable release, maintainers can submit `store/netease-library/meta.json` as `extensions/netease-library/meta.json` upstream. This project is not yet listed. Installing the extension does not provision its API. Existing Web operators only need the API Compose file if the required endpoint is missing.
 
 The extension connects to the [Folium NetEase API](https://github.com/irtrdr/folium-netease) at `http://netease-api:3000`. Both containers must share a network. Keep port 3000 private.
 

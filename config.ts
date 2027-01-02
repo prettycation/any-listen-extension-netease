@@ -10,6 +10,7 @@ const commands = {
 
 export default {
   id: 'netease-library',
+  icon: './resources/icon.png',
   name: '网易云音乐库',
   description: '浏览网易云音乐的每日推荐、歌单和搜索结果。',
   version: pkg.version,
