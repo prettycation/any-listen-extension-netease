@@ -40,8 +40,8 @@ jobs:
           cp "build/netease-library_$tag.alix" bundle/
           cd bundle
           jq -n --arg version "${tag#v}" --arg url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/netease-library_$tag.alix" '{version: $version, download_url: $url}' > version.json
-          cp ../compose*.yaml .
-          sha256sum *.alix version.json *.yaml > SHA256SUMS
+          cp ../compose*.yaml ../qr.mjs .
+          sha256sum *.alix version.json qr.mjs *.yaml > SHA256SUMS
           docker build -f ../Dockerfile -t extension:check .
           id=$(docker create extension:check /unused)
           docker cp "$id:/extension" ../extracted
@@ -57,7 +57,20 @@ jobs:
           trap 'docker compose down -v' EXIT
           docker compose up -d
           curl --retry 12 --retry-all-errors --retry-delay 3 -fsS http://127.0.0.1:9500/ -o /dev/null
-          docker compose exec -T web node -e "fetch('http://netease-api:3000/').then(r => console.log('API HTTP', r.status))"
+          for attempt in {1..12}; do
+            if docker compose exec -T web node -e "
+              fetch('http://netease-api:3000/', { signal: AbortSignal.timeout(3000) })
+                .then(r => { console.log('API HTTP', r.status); if (!r.ok) process.exitCode = 1 })
+                .catch(err => { console.error(err.cause?.code ?? err.message); process.exitCode = 1 })
+            "; then
+              break
+            fi
+            if (( attempt == 12 )); then
+              echo 'Private API did not become ready' >&2
+              exit 1
+            fi
+            sleep 3
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: extension

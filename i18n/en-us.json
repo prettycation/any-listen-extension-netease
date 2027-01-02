@@ -51,5 +51,7 @@
   "暂时无法确认结果，请稍后查看「我喜欢的音乐」。": "Change unconfirmed. Check Liked songs again later.",
   "已更新，重新打开「我喜欢的音乐」即可查看。": "Updated. Reopen Liked songs to see the change.",
   "浏览网易云音乐的每日推荐、歌单和搜索结果。": "Browse NetEase recommendations, playlists and search results in Any Listen Web.",
-  "{action}《{name}》吗？": "{action} “{name}”?"
+  "{action}《{name}》吗？": "{action} “{name}”?",
+  "网易云扫码登录（SSH 预览）": "NetEase QR sign-in (SSH preview)",
+  "请先完成或取消当前扫码登录": "Finish or cancel the current QR sign-in first"
 }
